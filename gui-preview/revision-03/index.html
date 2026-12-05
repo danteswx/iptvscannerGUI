@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPTV Scanner · 界面修改稿 03</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="draft-model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true"><defs>
+    <symbol id="radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v9l6-6"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14Z"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+  </defs></svg>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-mark"><svg class="icon"><use href="#radar"/></svg></div>
+      <div class="brand"><h1>IPTV Scanner <span class="version">修改稿 03</span></h1><p>发现频道，看清细节。<span>原生 Windows 界面方案</span></p></div>
+      <nav class="main-actions" aria-label="扫描及导出操作">
+        <button id="start" class="primary"><svg class="icon"><use href="#play"/></svg><span>开始扫描</span></button>
+        <button id="stop" disabled><svg class="icon"><use href="#icon-stop"/></svg>全部停止</button>
+        <button id="probe">补全所选详情</button>
+        <button id="export"><svg class="icon"><use href="#save"/></svg>保存 M3U</button>
+      </nav>
+    </header>
+    <div class="draft-banner">
+      <p><span class="draft-dot"></span><strong>交互修改稿 · 待确认</strong><span>频道、计时流程及截图均为离线模拟，未修改正式程序。</span></p>
+      <div class="demo-actions"><button id="fail-next" class="text-button" aria-pressed="false">演示下次截图失败</button><button id="restore" class="text-button">恢复示例</button></div>
+    </div>
+    <p id="feedback" class="feedback" role="status">先选中一行，试试截图或编辑频道名；下方 M3U 会同步变化。</p>
+    <main class="workspace">
+      <aside class="settings" aria-label="扫描与输出设置">
+        <section class="panel settings-panel">
+          <h2><span class="section-index">01</span>扫描设置</h2>
+          <fieldset id="scan-fields">
+            <label for="adapter">网络接口 / IPv4 <span class="muted">示例</span></label>
+            <select id="adapter"><option>以太网 · 192.168.10.2</option><option>以太网 2 · 192.168.20.2</option></select>
+            <div class="field-pair"><div><label for="start-ip">开始地址</label><input id="start-ip" value="239.49.0.0" spellcheck="false"></div><div><label for="end-ip">结束地址</label><input id="end-ip" value="239.49.0.255" spellcheck="false"></div></div>
+            <div class="field-pair"><div><label for="port">端口</label><input id="port" placeholder="留空自动发现" inputmode="numeric"></div><div><label for="interval">观察时间 / ms</label><input id="interval" value="3000" inputmode="numeric"></div></div>
+            <div class="field-pair"><div><label for="threads">扫描线程 / 1–32</label><input id="threads" value="4" inputmode="numeric"></div><div class="setting-note">每个地址独立观察<br>默认 4 路并发</div></div>
+          </fieldset>
+        </section>
+        <section class="panel settings-panel">
+          <h2><span class="section-index">02</span>频道详情</h2>
+          <fieldset id="probe-fields">
+            <label class="check-label"><input id="probe-enabled" type="checkbox" checked>获取频道详情</label>
+            <div class="field-pair"><div><label for="concurrency">探测并发 / 1–4</label><input id="concurrency" value="2" inputmode="numeric"></div><div><label for="timeout">超时 / 秒</label><input id="timeout" value="8" inputmode="numeric"></div></div>
+          </fieldset>
+          <p class="hint">独立于扫描计时。超时或失败保留频道，不影响导出。</p>
+        </section>
+        <section class="panel settings-panel output-panel">
+          <h2><span class="section-index">03</span>输出设置</h2>
+          <label for="directory">输出目录</label><div class="input-button"><input id="directory" value=".\"><button id="browse">浏览…</button></div>
+          <label for="filename">输出文件名 <button id="auto-name" class="text-button">自动命名</button></label><input id="filename" placeholder="留空自动生成 .m3u" spellcheck="false">
+          <label for="prefix">前置地址（可选）</label><input id="prefix" value="http://192.168.10.1:5140" spellcheck="false">
+          <label class="check-label"><input id="use-name" type="checkbox" checked>优先使用频道名；未知回退地址</label>
+          <p class="hint">前置地址留空时使用 rtp:// 或 udp://。名称编辑不改变频道地址。</p>
+          <div class="output-target"><span>输出目标 · 预览不写盘</span><code id="target"></code></div>
+        </section>
+      </aside>
+      <div class="results-column">
+        <section class="panel progress-panel" aria-labelledby="progress-title">
+          <div class="progress-top"><div><h2 id="progress-title">扫描进度 <span class="soft-label">独立详情队列</span></h2><p id="scan-status">等待开始 · 当前为示例频道</p></div><div class="elapsed-block"><span><b class="change-dot">1</b><svg class="icon"><use href="#clock"/></svg>扫描用时</span><strong id="elapsed" role="timer">00:00:00</strong></div></div>
+          <progress id="scan-progress" max="100" value="0" aria-label="扫描地址完成进度"></progress>
+          <div class="progress-bottom"><span id="queue-status">详情：完成 5 · 超时 1</span><span id="timer-state">开始即计时，扫描结束即停止</span></div>
+        </section>
+        <section class="panel channels-panel" aria-labelledby="channels-title">
+          <div class="section-heading"><h2 id="channels-title">频道列表 <span id="counts" class="soft-label"></span></h2><span class="sample-label">示例数据</span></div>
+          <div class="list-toolbar">
+            <div class="selection-tools"><b class="change-dot">2</b><label class="check-label"><input id="select-all" type="checkbox" checked>全选</label><span class="divider"></span>
+              <div id="resolution-picker" class="resolution-picker">
+                <button id="resolution" type="button" aria-expanded="false" aria-controls="resolution-panel" aria-label="按分辨率选择，可多选"><span id="resolution-summary">按分辨率选择…</span><span class="dropdown-arrow" aria-hidden="true">⌄</span></button>
+                <div id="resolution-panel" class="resolution-panel" role="group" aria-labelledby="resolution-title" hidden>
+                  <p id="resolution-title">常见分辨率 <span>可多选</span></p>
+                  <label class="resolution-option"><input id="resolution-576" type="checkbox" value="576">标清 · 576</label>
+                  <label class="resolution-option"><input id="resolution-720" type="checkbox" value="720">高清 · 720</label>
+                  <label class="resolution-option"><input id="resolution-1080" type="checkbox" value="1080">全高清 · 1080</label>
+                  <label class="resolution-option"><input id="resolution-2160" type="checkbox" value="2160">4K · 2160</label>
+                  <p class="resolution-note">勾选即生效，无需确认</p>
+                </div>
+              </div>
+            </div>
+            <div class="row-tools"><button id="rename" title="编辑当前高亮频道的名称，也可双击名称或按 F2"><b class="change-dot">4</b><svg class="icon"><use href="#edit"/></svg>编辑名称</button><button id="capture" class="accent" title="只截取当前高亮的一行，不是所有勾选频道"><b class="change-dot">3</b><svg class="icon"><use href="#camera"/></svg><span>截图</span></button></div>
+          </div>
+          <div class="table-scroll" id="table-scroll">
+            <table id="channel-table" aria-label="频道列表，双击名称或按 F2 编辑，截图仅作用于高亮行"><colgroup><col class="col-name"><col class="col-address"><col class="col-video"><col class="col-resolution"><col class="col-fps"><col class="col-bitrate"><col class="col-audio"></colgroup><thead><tr><th scope="col">频道名称</th><th scope="col">RTP / UDP 地址</th><th scope="col">视频编码</th><th scope="col">分辨率</th><th scope="col">帧率</th><th scope="col">接收码率<span>（估算）</span></th><th scope="col">音频</th></tr></thead><tbody id="channel-rows"></tbody></table>
+            <p id="empty" hidden>正在模拟扫描，等待发现频道…</p>
+          </div>
+          <p class="list-hint"><span id="selection-hint">分辨率支持多选，勾选即生效，不隐藏频道。</span><span>截图 / 改名仅作用于<span class="highlight-key">高亮行</span>；双击名称或 F2 编辑。</span></p>
+        </section>
+        <section class="panel inspector-panel" aria-labelledby="inspector-title">
+          <div class="section-heading"><h2 id="inspector-title">当前频道详情</h2><span id="detail-state" class="status-label">完成</span></div>
+          <div class="inspector-body">
+            <div class="detail-text"><h3 id="detail-name"></h3><p id="detail-address" class="mono"></p><dl><dt>视频</dt><dd id="detail-video"></dd><dt>音频</dt><dd id="detail-audio"></dd><dt>服务商 / 节目号</dt><dd id="detail-provider"></dd></dl><p id="detail-note" class="hint"></p></div>
+            <figure class="screenshot-area"><div class="thumbnail"><canvas id="thumbnail" width="576" height="324" role="img" aria-label="离线绘制的频道截图示意，不是真实视频截图"></canvas><div id="shot-placeholder" hidden><svg class="icon"><use href="#camera"/></svg><span>此频道尚未截图</span><small>选中后点击上方「截图」</small></div><div id="shot-loader" hidden><span class="spinner"></span>正在模拟截取新画面…</div><span class="image-badge">模拟画面</span></div><figcaption><span id="shot-status">预置示意 · 点击截图换一帧</span><span id="shot-size">288 × 162 · 等比缩放</span></figcaption></figure>
+          </div>
+        </section>
+        <section class="panel playlist-panel" aria-labelledby="playlist-title">
+          <div class="section-heading"><h2 id="playlist-title">M3U 播放列表预览</h2><span id="sync-status" class="sync-label">与勾选和频道名同步</span><button id="copy" class="text-button">复制内容</button></div>
+          <pre id="playlist" tabindex="0" aria-label="M3U 播放列表内容"></pre>
+        </section>
+        <p class="preview-footnote">仅供确认布局与操作。截图每次重新获取、频道改名与原生扫描计时，均待确认后接入正式程序。</p>
+      </div>
+    </main>
+  </div>
+  <dialog id="export-dialog" aria-labelledby="export-title"><h2 id="export-title">保存 M3U · 操作预览</h2><p>此修改稿不会写入文件。正式版将在保存时写入当前勾选频道及已确认的新名称，不会自动改写之前导出的文件。</p><code id="export-target"></code><p id="export-count"></p><form method="dialog"><button class="primary">知道了</button></form></dialog>
+</body>
+</html>
