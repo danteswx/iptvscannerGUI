@@ -219,18 +219,29 @@ std::uint64_t consumeCaptureJob() noexcept {
     if (captureJob == std::numeric_limits<std::uint64_t>::max()) return 0;
     return ++captureJob;
 }
-void startCapture() {
-    if (smoke || closing || captureBusy || !ready || !highlightedKey()) return;
+bool startCaptureFor(std::wstring& error, unsigned timeoutSeconds = 0) {
+    error.clear();
+    if (smoke || closing || captureBusy || !ready) { error = L"当前不可获取截图。"; return false; }
+    if (!highlightedKey()) { error = L"请先高亮选中一个已发现频道。"; return false; }
     finishEditing(false);
     scanner::ScanOptions configuration;
-    if (!options(configuration)) return;
+    if (!options(configuration)) { error = text(get(Feedback)); return false; }
+    if (timeoutSeconds) configuration.probeTimeoutSeconds = timeoutSeconds;
     const auto key = highlightedKey(), job = consumeCaptureJob();
-    if (!job) { feedback(L"截图任务编号已用尽，请重新扫描。", true); return; }
-    std::wstring error;
-    if (!engine.captureFrame(configuration, key, job, error)) { feedback(L"无法获取截图：" + error, true); return; }
+    if (!job) { error = L"截图任务编号已用尽，请重新扫描。"; feedback(error, true); return false; }
+    if (!engine.captureFrame(configuration, key, job, error)) {
+        error = L"无法获取截图：" + error;
+        feedback(error, true);
+        return false;
+    }
     captureKey = key; captureBusy = true; captureCancelled = false; stopRequested = false;
     captureNotes[key] = L"正在接收并解码新画面…";
     updateCaptureInspector(); updateEnabled();
+    return true;
+}
+void startCapture() {
+    std::wstring error;
+    startCaptureFor(error);
 }
 void stopCapture() {
     if (!captureBusy) return;
