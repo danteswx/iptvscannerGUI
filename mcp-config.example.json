@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "iptvscanner": {
+      "command": "C:\\IPTV-MCP\\iptvscannerGUI.exe",
+      "args": ["--mcp"]
+    }
+  }
+}

@@ -55,6 +55,8 @@ build\native\native_gui_tests.exe "%CD%\Temp"
 if errorlevel 1 goto :failed
 start "" /wait build\native\iptvscannerGUI.exe --ui-smoke
 if errorlevel 1 goto :failed
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File tests\mcp_stdio_tests.ps1 -Exe "%CD%\build\native\iptvscannerGUI.exe"
+if errorlevel 1 goto :failed
 echo Built and tested: %CD%\build\native\iptvscannerGUI.exe
 popd
 exit /b 0
